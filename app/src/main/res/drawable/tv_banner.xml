@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <path android:fillColor="#05070B" android:pathData="M0,0h320v180h-320z" />
+    <path android:fillColor="#0E1525" android:pathData="M0,0h320v180L200,180L260,0z" />
+    <path android:fillColor="#38BDF8" android:pathData="M0,172h320v8h-320z" />
+    <!-- Projector lens reticle -->
+    <path android:fillColor="#162238" android:pathData="M78,46 a44,44 0 1,0 0,88 a44,44 0 1,0 0,-88 z" />
+    <path android:strokeColor="#38BDF8" android:strokeWidth="3" android:pathData="M78,56 a34,34 0 1,0 0,68 a34,34 0 1,0 0,-68 z" />
+    <path android:fillColor="#F59E0B" android:pathData="M78,76 a14,14 0 1,0 0,28 a14,14 0 1,0 0,-28 z" />
+    <!-- Title bars -->
+    <path android:fillColor="#F8FAFC" android:pathData="M142,72h140a6,6 0 0,1 0,12h-140a6,6 0 0,1 0,-12z" />
+    <path android:fillColor="#38BDF8" android:pathData="M142,98h96a5,5 0 0,1 0,10h-96a5,5 0 0,1 0,-10z" />
+</vector>
