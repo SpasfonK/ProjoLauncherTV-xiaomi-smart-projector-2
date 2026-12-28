@@ -1,7 +1,13 @@
 package com.projo.launcher.system
 
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -13,8 +19,11 @@ import com.projo.launcher.data.RemoteShortcutMode
 
 /**
  * Service d'accessibilité double fonction (mode Xiaomi MIUI TV / FengOS sans root) :
- * 1. Gardien d'accueil : intercepte la touche Home, le démarrage du service et l'apparition
- *    du launcher d'origine (MIUI TV / FallbackHome / LaunchBoard) pour afficher Projo Launcher.
+ * 1. Gardien d'accueil :
+ *    - Écoute ACTION_CLOSE_SYSTEM_DIALOGS (reason = homekey) pour un rebond immédiat sur Android 9.
+ *    - Intercepte l'apparition de com.mitv.tvhome.pub (MainActivityUserMode / NewMyAppActivity),
+ *      FallbackHome ou LaunchBoard via onAccessibilityEvent + rootInActiveWindow.
+ *    - Intercepte aussi KEYCODE_HOME dans onKeyEvent lorsque le firmware le transmet.
  * 2. Mise au point en plein film : déclenche l'autofocus par raccourci télécommande sans quitter la vidéo.
  */
 class FocusShortcutService : AccessibilityService() {
@@ -29,6 +38,25 @@ class FocusShortcutService : AccessibilityService() {
     private var backLongTriggered = false
     private var lastTriggerTime = 0L
     private var lastHomeRedirectTime = 0L
+    private var homeReceiverRegistered = false
+
+    @Suppress("DEPRECATION")
+    private val homeKeyReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != Intent.ACTION_CLOSE_SYSTEM_DIALOGS) return
+            if (!::prefs.isInitialized || !prefs.overrideStockLauncher) return
+            val reason = intent.getStringExtra("reason") ?: return
+            if (reason == "homekey" || reason == "dream") {
+                launchProjoHome(force = true)
+                // Re-vérification courte au cas où com.mitv.tvhome.pub repasse devant juste après Home
+                mainHandler.postDelayed({
+                    if (isStockLauncherInForeground()) {
+                        launchProjoHome(force = true)
+                    }
+                }, 220L)
+            }
+        }
+    }
 
     private val comboRunnable = Runnable {
         if (volUpDown && volDownDown && !comboTriggered) {
@@ -42,27 +70,67 @@ class FocusShortcutService : AccessibilityService() {
         fireAutofocus()
     }
 
+    @Suppress("DEPRECATION")
     override fun onServiceConnected() {
         super.onServiceConnected()
         prefs = LauncherPrefs(applicationContext)
         isRunning = true
+
+        // Renforcement programmatique de la configuration du service (double sécurité sur Android 9 / MIUI TV)
+        runCatching {
+            val info = serviceInfo ?: AccessibilityServiceInfo()
+            info.eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or
+                AccessibilityEvent.TYPE_WINDOWS_CHANGED or
+                AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+            info.feedbackType = AccessibilityServiceInfo.FEEDBACK_GENERIC
+            info.flags = info.flags or
+                AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS or
+                AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS or
+                AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS
+            info.notificationTimeout = 50L
+            serviceInfo = info
+        }
+
+        if (!homeReceiverRegistered) {
+            runCatching {
+                val filter = IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    registerReceiver(homeKeyReceiver, filter, RECEIVER_EXPORTED)
+                } else {
+                    registerReceiver(homeKeyReceiver, filter)
+                }
+                homeReceiverRegistered = true
+            }
+        }
+
         if (prefs.overrideStockLauncher) {
-            mainHandler.postDelayed({ launchProjoHome(force = true) }, 300L)
+            mainHandler.postDelayed({ launchProjoHome(force = true) }, 250L)
         }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (event == null || event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
+        if (event == null) return
         if (!::prefs.isInitialized || !prefs.overrideStockLauncher) return
 
-        val pkg = event.packageName?.toString().orEmpty()
-        if (pkg.isEmpty() || pkg == packageName) return
-        val cls = event.className?.toString().orEmpty()
+        val evType = event.eventType
+        if (evType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
+            evType != AccessibilityEvent.TYPE_WINDOWS_CHANGED &&
+            evType != AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+        ) {
+            return
+        }
 
-        val isStockLauncher = pkg in STOCK_HOME_PACKAGES ||
-            (pkg == "com.android.tv.settings" && cls.contains("FallbackHome", ignoreCase = true))
+        val eventPkg = event.packageName?.toString().orEmpty()
+        val eventCls = event.className?.toString().orEmpty()
+        if (eventPkg == packageName) return
 
-        if (isStockLauncher) {
+        val rootPkg = runCatching { rootInActiveWindow?.packageName?.toString().orEmpty() }.getOrDefault("")
+        if (rootPkg == packageName) return
+
+        val hitByEvent = isStockHome(eventPkg, eventCls)
+        val hitByRoot = rootPkg.isNotEmpty() && isStockHome(rootPkg, "")
+
+        if (hitByEvent || hitByRoot) {
             launchProjoHome(force = false)
         }
     }
@@ -73,6 +141,10 @@ class FocusShortcutService : AccessibilityService() {
 
     override fun onDestroy() {
         isRunning = false
+        if (homeReceiverRegistered) {
+            runCatching { unregisterReceiver(homeKeyReceiver) }
+            homeReceiverRegistered = false
+        }
         mainHandler.removeCallbacksAndMessages(null)
         super.onDestroy()
     }
@@ -92,7 +164,7 @@ class FocusShortcutService : AccessibilityService() {
             return false
         }
 
-        // Interception directe de la touche HOME (contourne le verrouillage Xiaomi/Fengmi)
+        // Interception directe de la touche HOME lorsque le firmware la relaie
         if (code == KeyEvent.KEYCODE_HOME && ::prefs.isInitialized && prefs.overrideStockLauncher) {
             if (action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
                 launchProjoHome(force = true)
@@ -173,9 +245,21 @@ class FocusShortcutService : AccessibilityService() {
         }
     }
 
+    private fun isStockHome(pkg: String, cls: String): Boolean {
+        if (pkg.isEmpty()) return false
+        if (pkg in STOCK_HOME_PACKAGES) return true
+        if (pkg == "com.android.tv.settings" && cls.contains("FallbackHome", ignoreCase = true)) return true
+        return false
+    }
+
+    private fun isStockLauncherInForeground(): Boolean {
+        val rootPkg = runCatching { rootInActiveWindow?.packageName?.toString().orEmpty() }.getOrDefault("")
+        return rootPkg != packageName && isStockHome(rootPkg, "")
+    }
+
     private fun launchProjoHome(force: Boolean) {
         val now = SystemClock.elapsedRealtime()
-        if (!force && now - lastHomeRedirectTime < 400L) return
+        if (!force && now - lastHomeRedirectTime < 350L) return
         lastHomeRedirectTime = now
         mainHandler.post {
             val intent = Intent(applicationContext, MainActivity::class.java).apply {
@@ -186,7 +270,18 @@ class FocusShortcutService : AccessibilityService() {
                         Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
                 )
             }
-            runCatching { startActivity(intent) }
+            val piFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            } else {
+                PendingIntent.FLAG_UPDATE_CURRENT
+            }
+            val sent = runCatching {
+                PendingIntent.getActivity(applicationContext, 1001, intent, piFlags).send()
+                true
+            }.getOrDefault(false)
+            if (!sent) {
+                runCatching { startActivity(intent) }
+            }
         }
     }
 

@@ -651,7 +651,7 @@ private fun LauncherSettingsOverlay(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("Réglages Projo Launcher v1.1.3", color = ProjoColors.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                        Text("Réglages Projo Launcher v1.1.4", color = ProjoColors.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Black)
                         SettingsTab.entries.forEach { tab ->
                             val lbl = if (tab == SettingsTab.HIDDEN_APPS) "${tab.label} (${state.hiddenApps.size})" else tab.label
                             TopBarActionButton(

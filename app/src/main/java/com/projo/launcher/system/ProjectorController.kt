@@ -270,17 +270,7 @@ object ProjectorController {
     }
 
     fun isFocusShortcutServiceEnabled(context: Context): Boolean {
-        if (FocusShortcutService.isRunning) return true
-        return try {
-            val enabled = Settings.Secure.getString(
-                context.contentResolver,
-                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
-            ) ?: return false
-            enabled.contains("${context.packageName}/${FocusShortcutService::class.java.name}") ||
-                enabled.contains("${context.packageName}/.system.FocusShortcutService")
-        } catch (_: Exception) {
-            false
-        }
+        return FocusShortcutService.isRunning
     }
 
     private fun findExportedProjectorActivity(context: Context, keywords: List<String>): Intent? {
