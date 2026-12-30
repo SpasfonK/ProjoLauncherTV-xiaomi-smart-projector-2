@@ -94,13 +94,13 @@ fun LauncherHomeScreen(vm: LauncherViewModel) {
                             text = src.label,
                             icon = Icons.Rounded.SettingsInputHdmi,
                             accent = true,
-                            badgeText = if (src.isConnected) "ACTIF" else null,
+                            badgeText = if (src.isConnected) "ACTIVE" else null,
                             onClick = { ProjectorController.switchToInput(context, src) }
                         )
                     } else {
                         val activeCount = state.inputs.count { it.isConnected }
                         TopBarActionButton(
-                            text = "Sources HDMI",
+                            text = "HDMI Sources",
                             icon = Icons.Rounded.SettingsInputHdmi,
                             accent = true,
                             badgeText = if (activeCount > 0) "$activeCount" else null,
@@ -110,12 +110,12 @@ fun LauncherHomeScreen(vm: LauncherViewModel) {
 
                     // 2. MISE AU POINT (1 clic : Mire 1080p + Autofocus ; appui long : Mire seule)
                     val focusBadge = when {
-                        state.needsPostWarmupRefocus -> "Chauffe OK"
+                        state.needsPostWarmupRefocus -> "Warm-up OK"
                         state.showWarmupIndicator && state.uptimeMinutes < state.warmupTargetMin -> "${state.uptimeMinutes}/${state.warmupTargetMin}m"
                         else -> null
                     }
                     TopBarActionButton(
-                        text = "Mise au point",
+                        text = "Focus",
                         icon = Icons.Rounded.CenterFocusStrong,
                         highlight = true,
                         playClickSound = false,
@@ -138,14 +138,14 @@ fun LauncherHomeScreen(vm: LauncherViewModel) {
 
                     // 3. Outils Projecteur (Mire 1080p, Trapèze, Wi-Fi, Bluetooth)
                     TopBarActionButton(
-                        text = "Projecteur",
+                        text = "Projector",
                         icon = Icons.Rounded.AspectRatio,
                         onClick = { showProjectorTools = true }
                     )
 
                     // 4. Paramètres Android directs
                     TopBarActionButton(
-                        text = "Réglages",
+                        text = "Settings",
                         icon = Icons.Rounded.Settings,
                         onClick = { ProjectorController.openAndroidSettings(context) }
                     )
@@ -223,14 +223,14 @@ fun LauncherHomeScreen(vm: LauncherViewModel) {
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "ACCÈS RAPIDE",
+                                    text = "QUICK ACCESS",
                                     color = ProjoColors.Accent,
                                     fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Bold,
                                     letterSpacing = 1.2.sp
                                 )
                                 Text(
-                                    text = "Appui long sur OK pour épingler, déplacer ou masquer une app",
+                                    text = "Long-press OK on any app to pin, reorder, or hide it",
                                     color = ProjoColors.TextMuted,
                                     fontSize = 11.sp
                                 )
@@ -265,7 +265,7 @@ fun LauncherHomeScreen(vm: LauncherViewModel) {
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "APPLICATIONS (${state.visibleApps.size})",
+                                text = "APPS (${state.visibleApps.size})",
                                 color = ProjoColors.TextSecondary,
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.Bold,
@@ -273,7 +273,7 @@ fun LauncherHomeScreen(vm: LauncherViewModel) {
                             )
                             if (state.pinnedApps.isEmpty()) {
                                 Text(
-                                    text = "Appui long sur OK sur une app pour l'épingler en haut",
+                                    text = "Long-press OK on any app to pin it to Quick Access",
                                     color = ProjoColors.TextMuted,
                                     fontSize = 11.sp
                                 )
@@ -422,7 +422,7 @@ private fun launchApp(context: android.content.Context, app: AppItem) {
     try {
         context.startActivity(app.launchIntent)
     } catch (_: Exception) {
-        Toast.makeText(context, "Impossible de lancer ${app.label}", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, "Unable to launch ${app.label}", Toast.LENGTH_SHORT).show()
     }
 }
 
@@ -450,8 +450,8 @@ private fun SourcesPickerOverlay(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Choisir une source", color = ProjoColors.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                    TopBarActionButton(text = "Fermer", icon = Icons.Rounded.Close, playClickSound = false, onClick = onDismiss)
+                    Text("Select Input Source", color = ProjoColors.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                    TopBarActionButton(text = "Close", icon = Icons.Rounded.Close, playClickSound = false, onClick = onDismiss)
                 }
                 HorizontalDivider(color = ProjoColors.Hairline)
 
@@ -460,7 +460,7 @@ private fun SourcesPickerOverlay(
                         text = src.label,
                         icon = Icons.Rounded.SettingsInputHdmi,
                         accent = src.isConnected,
-                        badgeText = if (src.isConnected) "BRANCHÉ" else null,
+                        badgeText = if (src.isConnected) "CONNECTED" else null,
                         modifier = Modifier.fillMaxWidth(),
                         onClick = { onSelect(src) }
                     )
@@ -468,7 +468,7 @@ private fun SourcesPickerOverlay(
 
                 Spacer(Modifier.height(4.dp))
                 TopBarActionButton(
-                    text = "Rafraîchir les entrées",
+                    text = "Refresh inputs",
                     icon = Icons.Rounded.Refresh,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = onRefresh
@@ -511,21 +511,21 @@ private fun ProjectorToolsOverlay(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("Outils Projecteur", color = ProjoColors.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                        Text("Projector Tools", color = ProjoColors.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Black)
                         Text(
-                            text = "Chauffe : $uptimeMinutes / $warmupTarget min · Raccourci film : ${if (accessibilityEnabled) shortcutLabel else "non activé"}",
+                            text = "Warm-up: $uptimeMinutes / $warmupTarget min · Movie shortcut: ${if (accessibilityEnabled) shortcutLabel else "not enabled"}",
                             color = ProjoColors.TextMuted,
                             fontSize = 11.5.sp
                         )
                     }
-                    TopBarActionButton(text = "Fermer", icon = Icons.Rounded.Close, playClickSound = false, onClick = onDismiss)
+                    TopBarActionButton(text = "Close", icon = Icons.Rounded.Close, playClickSound = false, onClick = onDismiss)
                 }
 
                 HorizontalDivider(color = ProjoColors.Hairline)
 
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                     TopBarActionButton(
-                        text = "Mise au point auto",
+                        text = "Auto Focus",
                         icon = Icons.Rounded.CenterFocusStrong,
                         highlight = true,
                         playClickSound = false,
@@ -533,7 +533,7 @@ private fun ProjectorToolsOverlay(
                         onClick = onAutoFocus
                     )
                     TopBarActionButton(
-                        text = "Mire 1080p",
+                        text = "1080p Chart",
                         icon = Icons.Rounded.GridOn,
                         accent = true,
                         modifier = Modifier.weight(1f),
@@ -541,15 +541,15 @@ private fun ProjectorToolsOverlay(
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    TopBarActionButton(text = "Trapèze auto", icon = Icons.Rounded.AutoFixHigh, modifier = Modifier.weight(1f), onClick = onAutoKeystone)
-                    TopBarActionButton(text = "Trapèze manuel", icon = Icons.Rounded.AspectRatio, modifier = Modifier.weight(1f), onClick = onManualKeystone)
+                    TopBarActionButton(text = "Auto Keystone", icon = Icons.Rounded.AutoFixHigh, modifier = Modifier.weight(1f), onClick = onAutoKeystone)
+                    TopBarActionButton(text = "Manual Keystone", icon = Icons.Rounded.AspectRatio, modifier = Modifier.weight(1f), onClick = onManualKeystone)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                     TopBarActionButton(text = "Wi-Fi", icon = Icons.Rounded.Wifi, modifier = Modifier.weight(1f), onClick = onWifi)
                     TopBarActionButton(text = "Bluetooth", icon = Icons.Rounded.Bluetooth, modifier = Modifier.weight(1f), onClick = onBluetooth)
                 }
                 TopBarActionButton(
-                    text = "Paramètres d'affichage / Projecteur",
+                    text = "Display / Projector Settings",
                     icon = Icons.Rounded.DisplaySettings,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = onProjectorSettings
@@ -586,31 +586,31 @@ private fun AppContextOverlay(
                 Text(app.packageName, color = ProjoColors.TextMuted, fontSize = 11.sp)
                 HorizontalDivider(color = ProjoColors.Hairline)
 
-                TopBarActionButton(text = "Ouvrir l'application", icon = Icons.Rounded.PlayArrow, accent = true, modifier = Modifier.fillMaxWidth(), onClick = onLaunch)
+                TopBarActionButton(text = "Open app", icon = Icons.Rounded.PlayArrow, accent = true, modifier = Modifier.fillMaxWidth(), onClick = onLaunch)
                 TopBarActionButton(
-                    text = if (isPinned) "Retirer de l'Accès rapide" else "Épingler dans l'Accès rapide",
+                    text = if (isPinned) "Remove from Quick Access" else "Pin to Quick Access",
                     icon = Icons.Rounded.PushPin,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = onTogglePin
                 )
                 if (isPinned) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                        TopBarActionButton(text = "← Gauche", icon = Icons.Rounded.ArrowBack, modifier = Modifier.weight(1f), onClick = onMoveLeft)
-                        TopBarActionButton(text = "Droite →", icon = Icons.Rounded.ArrowForward, modifier = Modifier.weight(1f), onClick = onMoveRight)
+                        TopBarActionButton(text = "← Left", icon = Icons.Rounded.ArrowBack, modifier = Modifier.weight(1f), onClick = onMoveLeft)
+                        TopBarActionButton(text = "Right →", icon = Icons.Rounded.ArrowForward, modifier = Modifier.weight(1f), onClick = onMoveRight)
                     }
                 }
-                TopBarActionButton(text = "Masquer de la liste", icon = Icons.Rounded.VisibilityOff, modifier = Modifier.fillMaxWidth(), onClick = onHide)
-                TopBarActionButton(text = "Infos système / Désinstaller", icon = Icons.Rounded.Info, modifier = Modifier.fillMaxWidth(), onClick = onAppInfo)
-                TopBarActionButton(text = "Fermer", icon = Icons.Rounded.Close, playClickSound = false, modifier = Modifier.fillMaxWidth(), onClick = onDismiss)
+                TopBarActionButton(text = "Hide from list", icon = Icons.Rounded.VisibilityOff, modifier = Modifier.fillMaxWidth(), onClick = onHide)
+                TopBarActionButton(text = "App info / Uninstall", icon = Icons.Rounded.Info, modifier = Modifier.fillMaxWidth(), onClick = onAppInfo)
+                TopBarActionButton(text = "Close", icon = Icons.Rounded.Close, playClickSound = false, modifier = Modifier.fillMaxWidth(), onClick = onDismiss)
             }
         }
     }
 }
 
 private enum class SettingsTab(val label: String) {
-    GENERAL("Affichage & Mire"),
-    SOUNDS_REMOTE("Bruitages & Film"),
-    HIDDEN_APPS("Apps masquées")
+    GENERAL("Display & Chart"),
+    SOUNDS_REMOTE("Sounds & Movie"),
+    HIDDEN_APPS("Hidden Apps")
 }
 
 @Composable
@@ -651,7 +651,7 @@ private fun LauncherSettingsOverlay(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("Réglages Projo Launcher v1.1.4", color = ProjoColors.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                        Text("Projo Launcher v1.1.4 (EN)", color = ProjoColors.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Black)
                         SettingsTab.entries.forEach { tab ->
                             val lbl = if (tab == SettingsTab.HIDDEN_APPS) "${tab.label} (${state.hiddenApps.size})" else tab.label
                             TopBarActionButton(
@@ -666,7 +666,7 @@ private fun LauncherSettingsOverlay(
                             )
                         }
                     }
-                    TopBarActionButton(text = "Fermer", icon = Icons.Rounded.Close, playClickSound = false, onClick = onDismiss)
+                    TopBarActionButton(text = "Close", icon = Icons.Rounded.Close, playClickSound = false, onClick = onDismiss)
                 }
 
                 HorizontalDivider(color = ProjoColors.Hairline)
@@ -676,9 +676,9 @@ private fun LauncherSettingsOverlay(
                         Row(modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                             // Colonne gauche : Bruitages des menus
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                                Text("BRUITAGES DES MENUS", color = ProjoColors.Accent, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                                Text("MENU SOUNDS", color = ProjoColors.Accent, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                                 Text(
-                                    text = "Micro-sons synthétisés doux pour la navigation à la télécommande (sans jamais couper la musique).",
+                                    text = "Soft synthesized micro-sounds for remote navigation (never interrupts music or movies).",
                                     color = ProjoColors.TextMuted,
                                     fontSize = 11.5.sp
                                 )
@@ -695,7 +695,7 @@ private fun LauncherSettingsOverlay(
                                 }
 
                                 Spacer(Modifier.height(4.dp))
-                                Text("VOLUME DES BRUITAGES", color = ProjoColors.Accent, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                                Text("SOUND VOLUME", color = ProjoColors.Accent, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                     SoundVolumeLevel.entries.forEach { vol ->
                                         TopBarActionButton(
@@ -709,7 +709,7 @@ private fun LauncherSettingsOverlay(
                                     }
                                 }
                                 TopBarActionButton(
-                                    text = "Tester le carillon de mise au point",
+                                    text = "Test focus chime",
                                     icon = Icons.Rounded.GraphicEq,
                                     playClickSound = false,
                                     modifier = Modifier.fillMaxWidth(),
@@ -724,7 +724,7 @@ private fun LauncherSettingsOverlay(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text("MISE AU POINT EN PLEIN FILM", color = ProjoColors.FocusAmber, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                                    Text("IN-MOVIE AUTOFOCUS", color = ProjoColors.FocusAmber, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                                     Box(
                                         modifier = Modifier
                                             .background(
@@ -734,7 +734,7 @@ private fun LauncherSettingsOverlay(
                                             .padding(horizontal = 8.dp, vertical = 2.dp)
                                     ) {
                                         Text(
-                                            text = if (state.accessibilityEnabled) "SERVICE ACTIF" else "À ACTIVER",
+                                            text = if (state.accessibilityEnabled) "SERVICE ACTIVE" else "ENABLE SERVICE",
                                             color = if (state.accessibilityEnabled) ProjoColors.Emerald else Color(0xFFFCA5A5),
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.Black
@@ -743,7 +743,7 @@ private fun LauncherSettingsOverlay(
                                 }
 
                                 TopBarActionButton(
-                                    text = if (state.accessibilityEnabled) "Service d'accessibilité activé (ouvrir réglages)" else "Activer le service d'accessibilité Android",
+                                    text = if (state.accessibilityEnabled) "Accessibility service enabled (open settings)" else "Enable Android Accessibility Service",
                                     icon = Icons.Rounded.AccessibilityNew,
                                     highlight = !state.accessibilityEnabled,
                                     accent = state.accessibilityEnabled,
@@ -766,13 +766,13 @@ private fun LauncherSettingsOverlay(
 
                                 if (state.remoteShortcutMode == RemoteShortcutMode.CUSTOM_KEY) {
                                     TopBarActionButton(
-                                        text = if (waitingForKey) "Appuyez maintenant sur une touche de la télécommande..." else "Capturer une touche de la télécommande",
+                                        text = if (waitingForKey) "Press any remote button now..." else "Capture a remote button",
                                         icon = Icons.Rounded.RadioButtonChecked,
                                         highlight = waitingForKey,
                                         modifier = Modifier.fillMaxWidth(),
                                         onClick = {
                                             if (!state.accessibilityEnabled) {
-                                                Toast.makeText(context, "Activez d'abord le service d'accessibilité ci-dessus", Toast.LENGTH_LONG).show()
+                                                Toast.makeText(context, "Enable the accessibility service above first", Toast.LENGTH_LONG).show()
                                             } else {
                                                 waitingForKey = true
                                                 FocusShortcutService.keyCaptureCallback = { code ->
@@ -781,7 +781,7 @@ private fun LauncherSettingsOverlay(
                                                     sfx.playFocusChime()
                                                     Toast.makeText(
                                                         context,
-                                                        "Touche enregistrée : ${FocusShortcutService.formatKeyCodeName(code)}",
+                                                        "Key saved: ${FocusShortcutService.formatKeyCodeName(code)}",
                                                         Toast.LENGTH_LONG
                                                     ).show()
                                                 }
@@ -802,10 +802,10 @@ private fun LauncherSettingsOverlay(
                     SettingsTab.GENERAL -> {
                         Row(modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Text("ACCUEIL XIAOMI / MISE AU POINT", color = ProjoColors.Accent, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                                Text("XIAOMI HOME / AUTOFOCUS", color = ProjoColors.Accent, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
 
                                 TopBarActionButton(
-                                    text = if (state.overrideStockLauncher) "Forcer Projo Launcher sur Home & Démarrage : OUI" else "Forcer Projo Launcher sur Home & Démarrage : NON",
+                                    text = if (state.overrideStockLauncher) "Override Xiaomi Home & Boot: ON" else "Override Xiaomi Home & Boot: OFF",
                                     icon = Icons.Rounded.Home,
                                     accent = state.overrideStockLauncher,
                                     modifier = Modifier.fillMaxWidth(),
@@ -813,7 +813,7 @@ private fun LauncherSettingsOverlay(
                                 )
 
                                 TopBarActionButton(
-                                    text = if (state.showPatternOnFocus) "Afficher la mire 1080p lors de la mise au point : OUI" else "Afficher la mire 1080p lors de la mise au point : NON",
+                                    text = if (state.showPatternOnFocus) "Show 1080p chart on autofocus: ON" else "Show 1080p chart on autofocus: OFF",
                                     icon = Icons.Rounded.GridOn,
                                     accent = state.showPatternOnFocus,
                                     modifier = Modifier.fillMaxWidth(),
@@ -821,7 +821,7 @@ private fun LauncherSettingsOverlay(
                                 )
 
                                 TopBarActionButton(
-                                    text = if (state.showWarmupIndicator) "Rappel chauffe après ${state.warmupTargetMin} min : OUI" else "Rappel chauffe : NON",
+                                    text = if (state.showWarmupIndicator) "Warm-up reminder after ${state.warmupTargetMin} min: ON" else "Warm-up reminder: OFF",
                                     icon = Icons.Rounded.Timer,
                                     accent = state.showWarmupIndicator,
                                     modifier = Modifier.fillMaxWidth(),
@@ -841,7 +841,7 @@ private fun LauncherSettingsOverlay(
                                 }
 
                                 TopBarActionButton(
-                                    text = if (state.hideBloat) "Masquer automatiquement le bloatware Xiaomi : OUI" else "Masquer le bloatware Xiaomi : NON",
+                                    text = if (state.hideBloat) "Auto-hide Xiaomi bloatware: ON" else "Auto-hide Xiaomi bloatware: OFF",
                                     icon = Icons.Rounded.CleaningServices,
                                     accent = state.hideBloat,
                                     modifier = Modifier.fillMaxWidth(),
@@ -850,7 +850,7 @@ private fun LauncherSettingsOverlay(
                             }
 
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Text("FOND D'ÉCRAN PROJECTEUR", color = ProjoColors.Accent, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                                Text("PROJECTOR WALLPAPER", color = ProjoColors.Accent, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                                 WallpaperTheme.entries.forEach { t ->
                                     TopBarActionButton(
                                         text = t.label,
@@ -862,7 +862,7 @@ private fun LauncherSettingsOverlay(
                                 }
                                 Spacer(Modifier.height(6.dp))
                                 TopBarActionButton(
-                                    text = "Recharger les applications & sources HDMI",
+                                    text = "Reload apps & HDMI inputs",
                                     icon = Icons.Rounded.Refresh,
                                     modifier = Modifier.fillMaxWidth(),
                                     onClick = { vm.refreshAll() }
@@ -878,13 +878,13 @@ private fun LauncherSettingsOverlay(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("APPLICATIONS MASQUÉES (${state.hiddenApps.size})", color = ProjoColors.Accent, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                                Text("HIDDEN APPS (${state.hiddenApps.size})", color = ProjoColors.Accent, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                                 if (state.hiddenApps.isNotEmpty()) {
-                                    TopBarActionButton(text = "Tout réafficher", icon = Icons.Rounded.Visibility, onClick = { vm.unhideAll() })
+                                    TopBarActionButton(text = "Unhide all", icon = Icons.Rounded.Visibility, onClick = { vm.unhideAll() })
                                 }
                             }
                             if (state.hiddenApps.isEmpty()) {
-                                Text("Aucune application masquée.", color = ProjoColors.TextMuted, fontSize = 13.sp)
+                                Text("No hidden apps.", color = ProjoColors.TextMuted, fontSize = 13.sp)
                             } else {
                                 LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxSize()) {
                                     items(state.hiddenApps, key = { it.packageName }) { hidden ->
@@ -915,7 +915,7 @@ private fun LauncherSettingsOverlay(
                                                     Text(hidden.label, color = ProjoColors.TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                                     Text(hidden.packageName, color = ProjoColors.TextMuted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                                 }
-                                                Text("Réafficher", color = ProjoColors.Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                                Text("Unhide", color = ProjoColors.Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                             }
                                         }
                                     }

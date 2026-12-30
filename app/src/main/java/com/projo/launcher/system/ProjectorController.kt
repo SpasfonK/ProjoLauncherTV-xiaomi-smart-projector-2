@@ -70,7 +70,7 @@ object ProjectorController {
         // 6. Dernier recours : ouvre les réglages projecteur ou Android
         Toast.makeText(
             context,
-            "Module d'autofocus Xiaomi introuvable — ouverture des réglages",
+            "Xiaomi autofocus module not found — opening settings",
             Toast.LENGTH_LONG
         ).show()
         openProjectorSettings(context)
@@ -109,7 +109,7 @@ object ProjectorController {
         val dynamic = findExportedProjectorActivity(context, listOf("keystone"))
         if (dynamic != null && tryStartActivity(context, dynamic)) return true
 
-        Toast.makeText(context, "Correction trapèze non trouvée — ouverture des réglages", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, "Keystone correction not found — opening settings", Toast.LENGTH_SHORT).show()
         openProjectorSettings(context)
         return false
     }
@@ -192,13 +192,13 @@ object ProjectorController {
             if (launch != null && tryStartActivity(context, launch)) return true
         }
 
-        Toast.makeText(context, "Impossible de basculer sur ${source.label}", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, "Unable to switch to ${source.label}", Toast.LENGTH_SHORT).show()
         return false
     }
 
     fun openAndroidSettings(context: Context) {
         if (!tryStartActivity(context, Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))) {
-            Toast.makeText(context, "Impossible d'ouvrir les paramètres Android", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Unable to open Android settings", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -245,16 +245,16 @@ object ProjectorController {
     fun getNetworkLabel(context: Context): Pair<String, Boolean> {
         return try {
             val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-                ?: return "Hors ligne" to false
-            val net = cm.activeNetwork ?: return "Hors ligne" to false
-            val caps = cm.getNetworkCapabilities(net) ?: return "Hors ligne" to false
+                ?: return "Offline" to false
+            val net = cm.activeNetwork ?: return "Offline" to false
+            val caps = cm.getNetworkCapabilities(net) ?: return "Offline" to false
             when {
                 caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet" to true
                 caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi" to true
-                else -> "Connecté" to true
+                else -> "Connected" to true
             }
         } catch (_: Exception) {
-            "Réseau" to false
+            "Network" to false
         }
     }
 

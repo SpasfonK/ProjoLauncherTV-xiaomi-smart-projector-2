@@ -4,30 +4,30 @@ import android.content.Context
 import org.json.JSONArray
 
 enum class WallpaperTheme(val label: String) {
-    OLED_PURE("Noir Pur (Contraste Projo)"),
-    CINEMA_MIDNIGHT("Nuit Cinéma"),
-    WARM_CARBON("Carbone Studio")
+    OLED_PURE("Pure Black (Projector Contrast)"),
+    CINEMA_MIDNIGHT("Cinema Midnight"),
+    WARM_CARBON("Studio Carbon")
 }
 
 enum class SoundProfile(val label: String, val subtitle: String) {
-    WOOD_SOFT("Bois & Velours", "Micro-clics boisés chaleureux, très doux"),
-    CINEMA_MINIMAL("Cinéma Tactile", "Impulsions feutrées graves façon salle obscure"),
-    RETRO_SOFT("Rétro Feutré", "Notes synthétiques douces et discrètes"),
-    OFF("Silencieux", "Aucun bruitage dans les menus")
+    WOOD_SOFT("Wood & Velvet", "Warm wooden micro-clicks, very soft"),
+    CINEMA_MINIMAL("Cinema Tactile", "Muted low-end pulses for dark rooms"),
+    RETRO_SOFT("Soft Retro", "Gentle, subtle synthetic tones"),
+    OFF("Silent", "No menu navigation sounds")
 }
 
 enum class SoundVolumeLevel(val label: String, val gain: Float) {
-    LOW("Discret", 0.25f),
-    MEDIUM("Normal", 0.50f),
-    HIGH("Présent", 0.80f)
+    LOW("Low", 0.25f),
+    MEDIUM("Medium", 0.50f),
+    HIGH("High", 0.80f)
 }
 
 enum class RemoteShortcutMode(val label: String, val description: String) {
-    VOL_COMBO("Volume + et - ensemble", "Maintenir Vol+ et Vol- ~0,4 s (100 % compatible télécommande Xiaomi)"),
-    LONG_BACK("Appui long sur Retour", "Maintenir Retour ~0,9 s (appui court inchangé)"),
-    MENU_KEY("Touche Menu / Info / TV", "Appui sur la touche Menu, Guide ou Info"),
-    CUSTOM_KEY("Touche personnalisée", "Associez n'importe quelle touche inutilisée de la télécommande"),
-    OFF("Désactivé", "Aucun déclenchement pendant un film")
+    VOL_COMBO("Hold Vol+ & Vol- together", "Hold Vol+ and Vol- for ~0.4s (100% Xiaomi remote compatible)"),
+    LONG_BACK("Long-press Back", "Hold Back for ~0.9s (short press unchanged)"),
+    MENU_KEY("Menu / Info / TV key", "Press the Menu, Guide, or Info key"),
+    CUSTOM_KEY("Custom remote key", "Bind any unused button on your remote"),
+    OFF("Disabled", "No autofocus trigger during playback")
 }
 
 class LauncherPrefs(context: Context) {

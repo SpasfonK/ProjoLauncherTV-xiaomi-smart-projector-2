@@ -84,8 +84,8 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     }
 
     private fun startClockLoop() {
-        val timeFmt = SimpleDateFormat("HH:mm", Locale.FRANCE)
-        val dateFmt = SimpleDateFormat("EEE d MMM", Locale.FRANCE)
+        val timeFmt = SimpleDateFormat("HH:mm", Locale.ENGLISH)
+        val dateFmt = SimpleDateFormat("EEE, MMM d", Locale.ENGLISH)
         viewModelScope.launch {
             while (true) {
                 val now = Date()

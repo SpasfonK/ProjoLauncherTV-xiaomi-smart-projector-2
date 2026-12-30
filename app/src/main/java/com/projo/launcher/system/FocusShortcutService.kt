@@ -330,7 +330,7 @@ class FocusShortcutService : AccessibilityService() {
         )
 
         fun formatKeyCodeName(code: Int): String {
-            if (code == 0) return "Aucune touche"
+            if (code == 0) return "No key"
             return KeyEvent.keyCodeToString(code)
                 .removePrefix("KEYCODE_")
                 .replace('_', ' ')

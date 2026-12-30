@@ -121,27 +121,27 @@ fun FocusTestPatternOverlay(
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             Text(
-                text = "MIRE DE NETTETÉ OPTIQUE 1080p  ·  CHAUFFE : $uptimeMinutes min",
+                text = "1080p OPTICAL FOCUS TEST CHART  ·  WARM-UP: $uptimeMinutes min",
                 color = ProjoColors.Accent,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.6.sp
             )
             Text(
-                text = "ABCDEFGHIJKLM 0123456789 — Lignes fines nettes sans halo ni double contour",
+                text = "ABCDEFGHIJKLM 0123456789 — Crisp thin lines with no halo or double edge",
                 color = Color.White,
                 fontFamily = FontFamily.Monospace,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Normal
             )
             Text(
-                text = "Contrôle micro-contraste : 9.5sp · HxM8#W@% · Chaque pixel blanc doit être tranché net sur fond noir",
+                text = "Micro-contrast check: 9.5sp · HxM8#W@% · Every white pixel should look razor-sharp on black",
                 color = Color(0xFFE2E8F0),
                 fontFamily = FontFamily.Monospace,
                 fontSize = 9.5.sp
             )
             Text(
-                text = "Test ultime 7.5sp : 0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ — Si ce texte est lisible, la mise au point est parfaite.",
+                text = "Ultimate 7.5sp test: 0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ — If readable, focus is locked in.",
                 color = Color(0xFFCBD5E1),
                 fontFamily = FontFamily.Monospace,
                 fontSize = 7.5.sp
@@ -164,7 +164,7 @@ fun FocusTestPatternOverlay(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 TopBarActionButton(
-                    text = "Lancer / Ajuster la mise au point",
+                    text = "Trigger / Adjust Autofocus",
                     icon = Icons.Rounded.CenterFocusStrong,
                     highlight = true,
                     modifier = Modifier.focusRequester(focusBtnRequester),
@@ -174,13 +174,13 @@ fun FocusTestPatternOverlay(
                     }
                 )
                 TopBarActionButton(
-                    text = if (showFineGrid) "Grille standard" else "Grille fine (trapèze)",
+                    text = if (showFineGrid) "Standard Grid" else "Fine Grid (Keystone)",
                     icon = Icons.Rounded.GridOn,
                     accent = showFineGrid,
                     onClick = { showFineGrid = !showFineGrid }
                 )
                 TopBarActionButton(
-                    text = "Fermer (Retour)",
+                    text = "Close (Back)",
                     icon = Icons.Rounded.Close,
                     onClick = {
                         sfx.playBack()

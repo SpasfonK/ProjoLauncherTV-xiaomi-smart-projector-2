@@ -1,4 +1,4 @@
-name: Build Projo Launcher TV APK
+name: Build Projo Launcher TV APK (EN)
 
 on:
   push:
@@ -24,18 +24,19 @@ jobs:
           gradle-version: '8.7'
 
       - name: Build Debug APK
-        run: gradle assembleDebug --stacktrace
+        run: gradle assembleDebug --console=plain
 
-      - name: Inspect and Verify APK
+      - name: Inspect, Verify and Rename APK
         run: |
           ls -lh app/build/outputs/apk/debug/*.apk
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1)
           if [ -n "$APKSIGNER" ]; then
             "$APKSIGNER" verify --verbose app/build/outputs/apk/debug/app-debug.apk
           fi
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/ProjoLauncherTV-v1.1.4-EN.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ProjoLauncherTV-v1.1.4-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: ProjoLauncherTV-v1.1.4-EN-apk
+          path: app/build/outputs/apk/debug/ProjoLauncherTV-v1.1.4-EN.apk
